@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Nexus Trading - Professional Trading Strategy Platform" />
+  <title>NEXUS TRADING</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">NEXUS<span class="logo-accent">TRADING</span></span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-tab" data-tab="portfolio">Portfolio</button>
+        <button class="nav-tab" data-tab="analysis">Analysis</button>
+        <button class="nav-tab" data-tab="news">News</button>
+      </nav>
+    </div>
+    <div class="header-right">
+      <div class="search-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search symbol (e.g. AAPL, BTC)..." autocomplete="off" />
+        <button id="searchBtn" class="search-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+        <div id="searchResults" class="search-results hidden"></div>
+      </div>
+      <div class="header-status">
+        <span class="status-dot" id="wsStatus"></span>
+        <span class="status-text" id="wsStatusText">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h3 class="sidebar-title">Watchlist</h3>
+        <button class="btn-icon" id="refreshWatchlist" title="Refresh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+      </div>
+      <div class="watchlist-list" id="watchlistContainer">
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+        <div class="skeleton-item"></div>
+      </div>
+      <form class="add-symbol-form" id="addSymbolForm">
+        <input type="text" id="newSymbolInput" class="form-input" placeholder="Add symbol..." autocomplete="off" />
+        <button type="submit" class="btn-add">+</button>
+      </form>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="content-area">
+
+      <!-- Dashboard Tab -->
+      <section class="tab-content active" id="tab-dashboard">
+        <!-- Market Overview Cards -->
+        <div class="overview-cards" id="overviewCards">
+          <div class="card overview-card" id="cardPrice">
+            <div class="card-label">Price</div>
+            <div class="card-value" id="cardPriceValue">—</div>
+            <div class="card-sub" id="cardPriceSub">—</div>
+          </div>
+          <div class="card overview-card" id="cardChange">
+            <div class="card-label">24h Change</div>
+            <div class="card-value" id="cardChangeValue">—</div>
+            <div class="card-sub" id="cardChangeSub">—</div>
+          </div>
+          <div class="card overview-card" id="cardVolume">
+            <div class="card-label">Volume</div>
+            <div class="card-value" id="cardVolumeValue">—</div>
+            <div class="card-sub" id="cardVolumeSub">24h Volume</div>
+          </div>
+          <div class="card overview-card" id="cardSignal">
+            <div class="card-label">Signal Score</div>
+            <div class="card-value" id="cardSignalValue">—</div>
+            <div class="card-sub" id="cardSignalSub">—</div>
+          </div>
+        </div>
+
+        <!-- Chart Panel -->
+        <div class="card chart-panel" id="chartPanel">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h2 class="chart-symbol" id="chartSymbolTitle">AAPL</h2>
+              <span class="chart-price" id="chartPriceDisplay">—</span>
+              <span class="chart-change" id="chartChangeDisplay">—</span>
+            </div>
+            <div class="timeframe-selector">
+              <button class="tf-btn" data-period="1d" data-interval="5m">1D</button>
+              <button class="tf-btn" data-period="5d" data-interval="15m">5D</button>
+              <button class="tf-btn active" data-period="1mo" data-interval="1d">1M</button>
+              <button class="tf-btn" data-period="3mo" data-interval="1d">3M</button>
+              <button class="tf-btn" data-period="6mo" data-interval="1d">6M</button>
+              <button class="tf-btn" data-period="1y" data-interval="1wk">1Y</button>
+            </div>
+          </div>
+          <div id="mainChart" class="chart-container"></div>
+          <div id="volumeChart" class="volume-chart-container"></div>
+        </div>
+
+        <!-- Indicators Panel -->
+        <div class="card indicators-panel" id="indicatorsPanel">
+          <div class="panel-header">
+            <h3 class="panel-title">Technical Indicators</h3>
+            <span class="panel-badge" id="indicatorsBadge">Live</span>
+          </div>
+          <div id="indicatorsTableContainer" class="indicators-table-wrap">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        </div>
+
+        <!-- Signals Panel -->
+        <div class="card signals-panel" id="signalsPanel">
+          <div class="panel-header">
+            <h3 class="panel-title">Trading Signals</h3>
+            <div id="recommendationBadge" class="badge badge-neutral">NEUTRAL</div>
+          </div>
+          <div class="signals-summary" id="signalsSummary">
+            <div class="summary-item buy">
+              <span class="summary-count" id="buyCount">0</span>
+              <span class="summary-label">Buy</span>
+            </div>
+            <div class="summary-item neutral">
+              <span class="summary-count" id="neutralCount">0</span>
+              <span class="summary-label">Neutral</span>
+            </div>
+            <div class="summary-item sell">
+              <span class="summary-count" id="sellCount">0</span>
+              <span class="summary-label">Sell</span>
+            </div>
+          </div>
+          <div id="signalsList" class="signals-list">
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+            <div class="skeleton-row"></div>
+          </div>
+        </div>
+
+        <!-- AI Analysis Panel -->
+        <div class="card ai-panel" id="aiPanel">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <span class="ai-icon">🤖</span> AI Analysis
+            </h3>
+            <button id="runAiBtn" class="btn-primary btn-sm">Analyze with AI</button>
+          </div>
+          <div id="aiContent" class="ai-content">
+            <div class="ai-placeholder">
+              <p>Click "Analyze with AI" to get an AI-powered trading recommendation powered by Ollama.</p>
+              <p class="text-dim">Requires Ollama running locally with llama3.2 model.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- News Tab -->
+      <section class="tab-content" id="tab-news">
+        <div class="card">
+          <div class="panel-header">
+            <h3 class="panel-title">Market News</h3>
+            <button id="refreshNewsBtn" class="btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div id="newsFeed" class="news-feed">
+            <div class="news-placeholder">
+              <p>Select a symbol from the watchlist to load news.</p>
+              <p class="text-dim">Requires a NewsAPI key in your .env file.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Portfolio Tab -->
+      <section class="tab-content" id="tab-portfolio">
+        <div class="card">
+          <div class="panel-header">
+            <h3 class="panel-title">My Portfolio</h3>
+            <button id="addPositionBtn" class="btn-primary btn-sm">+ Add Position</button>
+          </div>
+          <div id="portfolioSummary" class="portfolio-summary">
+            <div class="port-stat">
+              <span class="port-stat-label">Total Value</span>
+              <span class="port-stat-value" id="portTotalValue">$0.00</span>
+            </div>
+            <div class="port-stat">
+              <span class="port-stat-label">Total Cost</span>
+              <span class="port-stat-value" id="portTotalCost">$0.00</span>
+            </div>
+            <div class="port-stat">
+              <span class="port-stat-label">Total P&L</span>
+              <span class="port-stat-value" id="portTotalPnL">$0.00</span>
+            </div>
+            <div class="port-stat">
+              <span class="port-stat-label">P&L %</span>
+              <span class="port-stat-value" id="portPnLPct">0.00%</span>
+            </div>
+          </div>
+          <div id="portfolioTable" class="portfolio-table-wrap">
+            <p class="text-dim text-center">No positions yet. Add a position to get started.</p>
+          </div>
+        </div>
+
+        <!-- Add Position Modal -->
+        <div id="addPositionModal" class="modal hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Add Position</h3>
+              <button class="modal-close" id="closeModalBtn">✕</button>
+            </div>
+            <form id="addPositionForm" class="modal-form">
+              <div class="form-group">
+                <label class="form-label">Symbol</label>
+                <input type="text" id="portSymbol" class="form-input" placeholder="e.g. AAPL" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Shares / Quantity</label>
+                <input type="number" id="portShares" class="form-input" placeholder="10" step="0.0001" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Buy Price ($)</label>
+                <input type="number" id="portBuyPrice" class="form-input" placeholder="150.00" step="0.0001" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Date Purchased</label>
+                <input type="date" id="portDate" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Notes</label>
+                <input type="text" id="portNotes" class="form-input" placeholder="Optional notes..." />
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="cancelPositionBtn">Cancel</button>
+                <button type="submit" class="btn-primary">Add Position</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analysis Tab -->
+      <section class="tab-content" id="tab-analysis">
+        <div class="card">
+          <div class="panel-header">
+            <h3 class="panel-title">Deep Analysis</h3>
+            <button id="deepAnalyzeBtn" class="btn-primary btn-sm">Run Full Analysis</button>
+          </div>
+          <div id="analysisContent" class="analysis-content">
+            <div class="analysis-grid">
+              <div class="analysis-card">
+                <h4>Trend Analysis</h4>
+                <div id="trendAnalysis" class="analysis-value text-dim">Select a symbol first</div>
+              </div>
+              <div class="analysis-card">
+                <h4>Momentum</h4>
+                <div id="momentumAnalysis" class="analysis-value text-dim">Select a symbol first</div>
+              </div>
+              <div class="analysis-card">
+                <h4>Volatility</h4>
+                <div id="volatilityAnalysis" class="analysis-value text-dim">Select a symbol first</div>
+              </div>
+              <div class="analysis-card">
+                <h4>Volume</h4>
+                <div id="volumeAnalysis" class="analysis-value text-dim">Select a symbol first</div>
+              </div>
+            </div>
+            <div class="full-ai-analysis" id="fullAiAnalysis">
+              <h4>AI Full Report</h4>
+              <div id="fullAiContent" class="ai-report-content text-dim">Run analysis to generate AI report.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

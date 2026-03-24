@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+dist/
+.DS_Store
+watchlist.json
+portfolio.json
+*.log
+.venv/
+venv/

@@ -6,7 +6,7 @@ FastAPI backend providing stock/crypto data, technical indicators, signals, and 
 import os
 import json
 import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any
 from pathlib import Path
 
@@ -458,7 +458,7 @@ Keep your response concise and actionable."""
                 "available": True,
                 "model": OLLAMA_MODEL,
                 "analysis": data.get("response", ""),
-                "generated_at": datetime.utcnow().isoformat(),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
             }
     except Exception as e:
         return {
@@ -473,7 +473,7 @@ Keep your response concise and actionable."""
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "nexus-trading-python", "timestamp": datetime.utcnow().isoformat()}
+    return {"status": "ok", "service": "nexus-trading-python", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 @app.get("/api/quote/{symbol}")
 async def get_quote(symbol: str):
@@ -572,7 +572,7 @@ async def analyze_symbol(symbol: str):
         "signals": sigs["signals"],
         "summary": sigs["summary"],
         "ai_analysis": ai,
-        "analyzed_at": datetime.utcnow().isoformat(),
+        "analyzed_at": datetime.now(timezone.utc).isoformat(),
     }
 
 @app.get("/api/news/{query}")

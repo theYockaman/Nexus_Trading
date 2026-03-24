@@ -64,6 +64,7 @@ const subscriptions = new Map(); // clientId -> Set of symbols
 
 wss.on('connection', (ws) => {
   const clientId = Date.now().toString();
+  ws.nexusClientId = clientId;
   subscriptions.set(clientId, new Set());
   console.log(`WS client connected: ${clientId}`);
 
@@ -102,8 +103,9 @@ async function broadcastQuotes() {
       const payload = JSON.stringify({ type: 'quote', symbol, data: resp.data });
       for (const [clientId, syms] of subscriptions.entries()) {
         if (syms.has(symbol)) {
+          // Find the specific WebSocket client associated with this clientId
           for (const client of wss.clients) {
-            if (client.readyState === WebSocket.OPEN) {
+            if (client.nexusClientId === clientId && client.readyState === WebSocket.OPEN) {
               client.send(payload);
             }
           }

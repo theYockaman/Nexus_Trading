@@ -817,7 +817,7 @@ class TradingApp {
       <div class="ai-result">${formatted}</div>
       <div class="ai-meta">
         <span class="ai-model-badge">🤖 ${ai.model}</span>
-        <span class="text-dim">Generated ${new Date(ai.generated_at).toLocaleTimeString()}</span>
+        <span class="text-dim">Generated ${ai.generated_at ? new Date(ai.generated_at).toLocaleTimeString() : 'now'}</span>
       </div>
     `;
   }

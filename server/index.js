@@ -4,6 +4,7 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const WebSocket = require('ws');
 const axios = require('axios');
 const cors = require('cors');
+const rateLimit = require('express-rate-limit');
 const http = require('http');
 const path = require('path');
 
@@ -13,6 +14,15 @@ const PYTHON_API_URL = process.env.PYTHON_API_URL || 'http://localhost:8000';
 
 app.use(cors());
 app.use(express.json());
+
+// Rate limiter: max 200 requests per minute per IP
+const limiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use(limiter);
 
 // Serve static files
 app.use(express.static(path.join(__dirname, '../public')));
